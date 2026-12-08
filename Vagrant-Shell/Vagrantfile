@@ -1,53 +1,77 @@
-# A slight modification of Example 5. Features three VMs: Webserver, Load Balancer, Database. Introduces shell provisioning method.
+# Arsitektur 3-Tier Lokal (Web Server, Load Balancer, Database) dengan Shell Provisioning
+# Dioptimalkan untuk alokasi RAM hemat dan perbaikan bentrokan port SSH/HTTP.
 
 Vagrant.configure("2") do |config|
-if Vagrant.has_plugin?("vagrant-vbguest")
+  if Vagrant.has_plugin?("vagrant-vbguest")
     config.vbguest.auto_update = false
   end
+
+  # ==========================================
+  # VM 1: Web Server (Apache2)
+  # ==========================================
   config.vm.define "vm1" do |vm1|
-    vm1.vm.box = "ubuntu/focal64"
-    #vm1.vm.box = "generic/ubuntu1804"
-    vm1.vm.hostname = 'WEB'
-    vm1.vm.network :private_network, ip: "192.168.56.101", auto_correct: true
-    vm1.vm.network :forwarded_port, guest: 22, host: 2201, id: "ssh", auto_correct: true
+    vm1.vm.box = "ubuntu/jammy64"
+    vm1.vm.hostname = "web"
+    vm1.vm.network :private_network, ip: "192.168.56.101"
+    vm1.vm.network :forwarded_port, guest: 22, host: 2201, id: "ssh-web", auto_correct: true
+    vm1.vm.network :forwarded_port, guest: 80, host: 8091, id: "http-web", auto_correct: true
 
-	vm1.vm.provision "shell", inline: <<-SHELL
-    	sudo apt-get update
-    	sudo apt-get install apache2 -y
-    	SHELL
-    
+    vm1.vm.provider :virtualbox do |vb|
+      vb.name = "Vagrant-Shell-WEB"
+      vb.customize ["modifyvm", :id, "--memory", "512", "--cpus", "1"]
+    end
 
-  end
-  
-   config.vm.define "vm2" do |vm2|
-    vm2.vm.box = "ubuntu/focal64"
-     #vm2.vm.box = "generic/ubuntu1804"
-    vm2.vm.hostname = 'LB'
-    vm2.vm.network :private_network, ip: "192.168.56.102", auto_correct: true
-    vm2.vm.network :forwarded_port, guest: 22, host: 2201, id: "ssh", auto_correct: true
-
-
-    	vm2.vm.provision "shell", inline: <<-SHELL
-   	 apt-get update
-    	apt-get install haproxy -y
-    	SHELL
-
+    vm1.vm.provision "shell", inline: <<-SHELL
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update -y
+      apt-get install -y apache2
+      systemctl enable --now apache2
+      echo "<h1>Response from Web Server 1 (Vagrant Shell)</h1>" > /var/www/html/index.html
+    SHELL
   end
 
- config.vm.define "vm3" do |vm3|
-    vm3.vm.box = "ubuntu/focal64"
-    #vm3.vm.box = "generic/ubuntu1804"
-    vm3.vm.hostname = 'DB'
-    vm3.vm.network :private_network, ip: "192.168.56.103", auto_correct: true
-    vm3.vm.network :forwarded_port, guest: 22, host: 2201, id: "ssh", auto_correct: true
+  # ==========================================
+  # VM 2: Load Balancer (HAProxy)
+  # ==========================================
+  config.vm.define "vm2" do |vm2|
+    vm2.vm.box = "ubuntu/jammy64"
+    vm2.vm.hostname = "lb"
+    vm2.vm.network :private_network, ip: "192.168.56.102"
+    vm2.vm.network :forwarded_port, guest: 22, host: 2202, id: "ssh-lb", auto_correct: true
+    vm2.vm.network :forwarded_port, guest: 80, host: 8090, id: "http-lb", auto_correct: true
 
- 
-    
-    	vm3.vm.provision "shell", inline: <<-SHELL
-   	 apt-get update
-    	apt-get install mysql-server -y
-    	SHELL
-   
+    vm2.vm.provider :virtualbox do |vb|
+      vb.name = "Vagrant-Shell-LB"
+      vb.customize ["modifyvm", :id, "--memory", "512", "--cpus", "1"]
+    end
+
+    vm2.vm.provision "shell", inline: <<-SHELL
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update -y
+      apt-get install -y haproxy
+      systemctl enable --now haproxy
+    SHELL
   end
 
+  # ==========================================
+  # VM 3: Database Server (MySQL)
+  # ==========================================
+  config.vm.define "vm3" do |vm3|
+    vm3.vm.box = "ubuntu/jammy64"
+    vm3.vm.hostname = "db"
+    vm3.vm.network :private_network, ip: "192.168.56.103"
+    vm3.vm.network :forwarded_port, guest: 22, host: 2203, id: "ssh-db", auto_correct: true
+
+    vm3.vm.provider :virtualbox do |vb|
+      vb.name = "Vagrant-Shell-DB"
+      vb.customize ["modifyvm", :id, "--memory", "512", "--cpus", "1"]
+    end
+
+    vm3.vm.provision "shell", inline: <<-SHELL
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update -y
+      apt-get install -y mysql-server
+      systemctl enable --now mysql
+    SHELL
+  end
 end

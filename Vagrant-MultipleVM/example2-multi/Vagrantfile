@@ -1,29 +1,33 @@
-# Slight modification of Example 2 to support Multiple VMs
+# Example 2 Multi-VM: Dua VM Mandiri dengan Alokasi Sumber Daya Berbeda
+# VM1 (512MB RAM) dan VM2 (512MB RAM) di jaringan private lokal.
 
 Vagrant.configure("2") do |config|
+  # Nonaktifkan auto-update vbguest jika plugin terpasang agar booting lebih cepat
+  if Vagrant.has_plugin?("vagrant-vbguest")
+    config.vbguest.auto_update = false
+  end
 
   config.vm.define "vm1" do |vm1|
-    vm1.vm.box = "ubuntu/focal64"
-    vm1.vm.hostname = 'VM1'
-    vm1.vm.network :private_network, ip: "192.168.56.101"
+    vm1.vm.box = "ubuntu/jammy64"
+    vm1.vm.hostname = "vm1"
+    vm1.vm.network "private_network", ip: "192.168.56.101"
 
     vm1.vm.provider :virtualbox do |vb1|
-      vb1.customize ["modifyvm", :id,  "--cpuexecutioncap", "50"]
-      vb1.customize ["modifyvm", :id,  "--memory", "256",]
-    
+      vb1.name = "Vagrant-Multi-VM1"
+      vb1.customize ["modifyvm", :id, "--cpuexecutioncap", "50"]
+      vb1.customize ["modifyvm", :id, "--memory", "512"]
     end
   end
-  
-   config.vm.define "vm2" do |vm2|
-    vm2.vm.box = "ubuntu/focal64"
-    vm2.vm.hostname = 'VM2'
-    vm2.vm.network :private_network, ip: "192.168.56.102"
+
+  config.vm.define "vm2" do |vm2|
+    vm2.vm.box = "ubuntu/jammy64"
+    vm2.vm.hostname = "vm2"
+    vm2.vm.network "private_network", ip: "192.168.56.102"
 
     vm2.vm.provider :virtualbox do |vb2|
-      vb2.customize ["modifyvm", :id,  "--cpuexecutioncap", "50"]
-      vb2.customize ["modifyvm", :id,  "--memory", "512",]
-    
+      vb2.name = "Vagrant-Multi-VM2"
+      vb2.customize ["modifyvm", :id, "--cpuexecutioncap", "50"]
+      vb2.customize ["modifyvm", :id, "--memory", "512"]
     end
   end
-
 end

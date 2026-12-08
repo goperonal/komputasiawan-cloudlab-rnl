@@ -1,18 +1,18 @@
-# Example 2
-#
-# Single box with VirtualBox provider.
-# VirtualBox modifyvm docs: http://www.virtualbox.org/manual/ch08.html#vboxmanage-modifyvm
+# Example 2: Single VM dengan Kustomisasi Hardware VirtualBox
+# Mengalokasikan RAM (512MB) dan pembatasan beban CPU (50%) di VirtualBox.
 
 Vagrant.configure("2") do |config|
-  config.vm.box = "ubuntu/focal64"
-  config.vm.hostname = "Example2"
-  config.vm.network "private_network", ip: "192.168.0.42"
+  config.vm.box = "ubuntu/jammy64"
+  config.vm.hostname = "example2"
+  config.vm.network "private_network", ip: "192.168.56.20"
 
   config.vm.provider :virtualbox do |vb|
+    vb.name = "Vagrant-SingleVM-Example2"
     vb.customize [
       "modifyvm", :id,
       "--cpuexecutioncap", "50",
-      "--memory", "256",
+      "--memory", "512",
+      "--cpus", "1"
     ]
   end
 end

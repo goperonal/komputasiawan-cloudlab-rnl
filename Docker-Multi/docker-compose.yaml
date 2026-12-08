@@ -1,19 +1,32 @@
-version: '3'
 services:
   azure-vote-back:
-    image: mcr.microsoft.com/oss/bitnami/redis:6.0.8
+    image: redis:7.2-alpine
     container_name: azure-vote-back
-    environment:
-      ALLOW_EMPTY_PASSWORD: "yes"
-    ports:
-        - "6379:6379"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - azure-vote-net
 
   azure-vote-front:
-    build: ./azure-vote
-    image: [NAMA-ACR].azurecr.io/azure-vote-front
+    build:
+      context: ./azure-vote
+      dockerfile: Dockerfile
     container_name: azure-vote-front
+    restart: unless-stopped
+    depends_on:
+      azure-vote-back:
+        condition: service_healthy
     environment:
       REDIS: azure-vote-back
     ports:
-        - "80:80"
+      - "${FRONT_PORT:-8080}:80"
+    networks:
+      - azure-vote-net
 
+networks:
+  azure-vote-net:
+    driver: bridge

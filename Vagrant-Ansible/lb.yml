@@ -1,11 +1,31 @@
 ---
-- hosts: vm3
+- name: Configure Load Balancer (HAProxy)
+  hosts: all
   become: yes
   tasks:
-    - name: install haproxy
-      apt: name=haproxy update_cache=yes state=latest
+    - name: Install HAProxy
+      ansible.builtin.apt:
+        name: haproxy
+        state: present
+        update_cache: yes
 
-    - name: Enable init script
-      replace: dest='/etc/default/haproxy' 
-               regexp='ENABLED=0'
-               replace='ENABLED=1'
+    - name: Deploy HAProxy load balancer configuration
+      ansible.builtin.template:
+        src: haproxy.cfg.j2
+        dest: /etc/haproxy/haproxy.cfg
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Restart HAProxy
+
+    - name: Ensure HAProxy is enabled and started
+      ansible.builtin.service:
+        name: haproxy
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: Restart HAProxy
+      ansible.builtin.service:
+        name: haproxy
+        state: restarted

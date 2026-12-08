@@ -1,17 +1,17 @@
-# Example 3
-#
-# Single box with VirtualBox provider and Puppet provisioning.
+# Example 3: Single VM dengan Puppet Provisioning
+# Mengonfigurasi modul dan manifest dasar Puppet secara otomatis saat VM pertama kali dibuat.
 
 Vagrant.configure("2") do |config|
-  config.vm.box = "ubuntu/focal64"
+  config.vm.box = "ubuntu/jammy64"
   config.vm.hostname = "latihan3"
-  config.vm.network "private_network", ip: "192.168.0.42"
+  config.vm.network "private_network", ip: "192.168.56.30"
 
   config.vm.provider :virtualbox do |vb|
+    vb.name = "Vagrant-Puppet-Lab"
     vb.customize [
       "modifyvm", :id,
       "--cpuexecutioncap", "50",
-      "--memory", "256",
+      "--memory", "512",
     ]
   end
 

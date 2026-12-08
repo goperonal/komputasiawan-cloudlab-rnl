@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: azure-vote-back
+  labels:
+    app: azure-vote-back
 spec:
   replicas: 1
   selector:
@@ -13,16 +15,21 @@ spec:
         app: azure-vote-back
     spec:
       nodeSelector:
-        "beta.kubernetes.io/os": linux
+        kubernetes.io/os: linux
       containers:
       - name: azure-vote-back
-        image: mcr.microsoft.com/oss/bitnami/redis:6.0.8
-        env:
-        - name: ALLOW_EMPTY_PASSWORD
-          value: "yes"
+        image: redis:7.2-alpine
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 6379
           name: redis
+        resources:
+          requests:
+            cpu: 100m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
 ---
 apiVersion: v1
 kind: Service
@@ -31,6 +38,7 @@ metadata:
 spec:
   ports:
   - port: 6379
+    targetPort: 6379
   selector:
     app: azure-vote-back
 ---
@@ -38,6 +46,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: azure-vote-front
+  labels:
+    app: azure-vote-front
 spec:
   replicas: 1
   selector:
@@ -47,24 +57,28 @@ spec:
     rollingUpdate:
       maxSurge: 1
       maxUnavailable: 1
-  minReadySeconds: 5 
+  minReadySeconds: 5
   template:
     metadata:
       labels:
         app: azure-vote-front
     spec:
       nodeSelector:
-        "beta.kubernetes.io/os": linux
+        kubernetes.io/os: linux
       containers:
       - name: azure-vote-front
-        image: [NAMA-ACR].azurecr.io/azure-vote-front:v1
+        image: azure-vote-front:v1
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 80
+          name: http
         resources:
           requests:
             cpu: 250m
+            memory: 128Mi
           limits:
             cpu: 500m
+            memory: 256Mi
         env:
         - name: REDIS
           value: "azure-vote-back"
@@ -77,5 +91,6 @@ spec:
   type: LoadBalancer
   ports:
   - port: 80
+    targetPort: 80
   selector:
     app: azure-vote-front

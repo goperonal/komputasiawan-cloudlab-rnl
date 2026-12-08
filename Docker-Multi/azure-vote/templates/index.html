@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            width: 100%;
+            max-width: 440px;
+        }
+        h1 {
+            color: #0078d4;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .vote-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .btn-vote {
+            flex: 1;
+            padding: 1rem 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            color: white;
+        }
+        .btn-vote:active {
+            transform: scale(0.98);
+        }
+        .btn-1 {
+            background-color: #0078d4;
+        }
+        .btn-2 {
+            background-color: #107c41;
+        }
+        .score {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+            color: #333;
+        }
+        .btn-reset {
+            background: transparent;
+            border: 1px solid #d1d5db;
+            color: #6b7280;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        .btn-reset:hover {
+            background-color: #f3f4f6;
+            color: #111827;
+        }
+        .footer {
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>{{ title }}</h1>
+        <form method="POST">
+            <div class="vote-container">
+                <div style="flex: 1;">
+                    <button class="btn-vote btn-1" type="submit" name="vote" value="{{ button1 }}">Vote {{ button1 }}</button>
+                    <div class="score">{{ value1 }}</div>
+                </div>
+                <div style="flex: 1;">
+                    <button class="btn-vote btn-2" type="submit" name="vote" value="{{ button2 }}">Vote {{ button2 }}</button>
+                    <div class="score">{{ value2 }}</div>
+                </div>
+            </div>
+            <button class="btn-reset" type="submit" name="vote" value="reset">Reset Voting</button>
+        </form>
+        <div class="footer">Cloud Computing Lab — Modernized Container Architecture</div>
+    </div>
+</body>
+</html>

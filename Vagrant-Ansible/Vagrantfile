@@ -1,33 +1,51 @@
-# Two webservers and one load balancer provisioned with Ansible
+# Dua Web Server (vm1, vm2) dan Satu Load Balancer (vm3) dikonfigurasi dengan Ansible
+# Dioptimalkan dengan perbaikan port forwarding unik (8090, 8091, 8092) dan Ubuntu 22.04 LTS.
 
 Vagrant.configure("2") do |config|
+  if Vagrant.has_plugin?("vagrant-vbguest")
+    config.vbguest.auto_update = false
+  end
 
-	if Vagrant.has_plugin?("vagrant-vbguest")
-    	config.vbguest.auto_update = false
-  	end
-  
-   (1..2).each do |i|
+  # ==========================================
+  # VM 1 & VM 2: Web Servers (Apache2)
+  # ==========================================
+  (1..2).each do |i|
     config.vm.define "vm#{i}" do |node|
-        node.vm.box = "ubuntu/focal64"
-        node.vm.hostname = "Web#{i}"
-        node.vm.network "private_network", ip: "192.168.56.10#{i}"
-        node.vm.network "forwarded_port", guest: 80, host: "809#{i}"
-        node.vm.provision "ansible_local" do |ansible|
-    	ansible.verbose = "v"
-    	ansible.playbook = "web.yml"
-  	end
+      node.vm.box = "ubuntu/jammy64"
+      node.vm.hostname = "web#{i}"
+      node.vm.network "private_network", ip: "192.168.56.10#{i}"
+      node.vm.network "forwarded_port", guest: 80, host: "809#{i}", id: "http-web#{i}", auto_correct: true
+
+      node.vm.provider :virtualbox do |vb|
+        vb.name = "Vagrant-Ansible-WEB#{i}"
+        vb.customize ["modifyvm", :id, "--memory", "512", "--cpus", "1"]
+      end
+
+      node.vm.provision "ansible_local" do |ansible|
+        ansible.verbose = "v"
+        ansible.playbook = "web.yml"
       end
     end
+  end
 
- config.vm.define "vm3" do |vm3|
-    vm3.vm.box = "ubuntu/focal64"
-    vm3.vm.hostname = 'LB'
+  # ==========================================
+  # VM 3: Load Balancer (HAProxy)
+  # ==========================================
+  config.vm.define "vm3" do |vm3|
+    vm3.vm.box = "ubuntu/jammy64"
+    vm3.vm.hostname = "lb"
     vm3.vm.network :private_network, ip: "192.168.56.103", auto_correct: true
-    vm3.vm.network :forwarded_port, guest: 80, host: 8092, id: "lb", auto_correct: true
+    # Port 8090 adalah pintu gerbang utama Load Balancer
+    vm3.vm.network :forwarded_port, guest: 80, host: 8090, id: "http-lb", auto_correct: true
+
+    vm3.vm.provider :virtualbox do |vb|
+      vb.name = "Vagrant-Ansible-LB"
+      vb.customize ["modifyvm", :id, "--memory", "512", "--cpus", "1"]
+    end
 
     vm3.vm.provision "ansible_local" do |ansible|
-    	ansible.verbose = "v"
-    	ansible.playbook = "lb.yml"
-  	end 
+      ansible.verbose = "v"
+      ansible.playbook = "lb.yml"
+    end
   end
 end
